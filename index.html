@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Curricular – Contaduría Financiera</title>
+<style>
+  body{
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background:#f4f6fb;
+    margin:0; padding:20px;
+  }
+  h1{text-align:center; color:#2c3e50;}
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap:15px;
+  }
+  .col{
+    background:#ffffff;
+    border-radius:12px;
+    padding:10px;
+    box-shadow:0 4px 10px rgba(0,0,0,.08);
+  }
+  .col h2{
+    text-align:center;
+    font-size:1.1em;
+    margin:5px 0 10px;
+    color:#34495e;
+  }
+  .materia{
+    background:#e8f0fe;
+    border-radius:8px;
+    padding:8px;
+    margin-bottom:8px;
+    cursor:pointer;
+    position:relative;
+    transition:.2s;
+  }
+  .materia:hover{transform:scale(1.02)}
+  .materia.aprobada{background:#c8f7c5; text-decoration:line-through;}
+  .materia.bloqueada{background:#f0f0f0; color:#999; cursor:not-allowed;}
+  .materia.bloqueada:hover::after{
+    content:attr(data-tooltip);
+    position:absolute;
+    left:50%; top:-5px;
+    transform:translate(-50%,-100%);
+    background:#333;
+    color:#fff;
+    padding:5px 8px;
+    border-radius:6px;
+    font-size:0.75em;
+    white-space:nowrap;
+  }
+</style>
+</head>
+<body>
+<h1>Malla Curricular – Contaduría Financiera</h1>
+<div class="grid" id="grid"></div>
+
+<script>
+const materias = [
+  {id:'ESG-0201', nombre:'Español I', col:0},
+  {id:'FIG-0301', nombre:'Filosofía', col:0},
+  {id:'SCG-0303', nombre:'Sociología', col:0},
+  {id:'HHG-0401', nombre:'Historia de Honduras', col:0},
+  {id:'E-I', nombre:'Electiva I', col:0},
+  {id:'INE-0204', nombre:'Inglés I', col:0},
+  {id:'INE-0205', nombre:'Inglés II', col:0, req:['INE-0204']},
+  {id:'INE-0206', nombre:'Inglés III', col:0, req:['INE-0205']},
+  {id:'INE-0207', nombre:'Inglés IV', col:0, req:['INE-0206']},
+  {id:'INE-0208', nombre:'Inglés V', col:0, req:['INE-0207']},
+
+  {id:'ADE-0901', nombre:'Administración I', col:1},
+  {id:'ADE-0902', nombre:'Administración II', col:1, req:['ADE-0901']},
+  {id:'MTE-1202', nombre:'Mercadotecnia II', col:1, req:['MTE-1201']},
+  {id:'MIE-0701', nombre:'Microeconomía I', col:1},
+  {id:'MAE-0702', nombre:'Macroeconomía I', col:1, req:['MIE-0701']},
+  {id:'ADE-0601', nombre:'Análisis y Diseño de Algoritmos', col:1},
+  {id:'PPE-0603', nombre:'Programación I', col:1, req:['ADE-0601']},
+  {id:'E-II', nombre:'Electiva II', col:1},
+  {id:'E-III', nombre:'Electiva III', col:1},
+  {id:'PRE-2410', nombre:'Presupuesto I', col:1},
+
+  {id:'MTE-1201', nombre:'Mercadotecnia I', col:2},
+  {id:'CCE-0801', nombre:'Contabilidad General', col:2},
+  {id:'CCE-0802', nombre:'Contabilidad Intermedia', col:2, req:['CCE-0801']},
+  {id:'CFE-1402', nombre:'Contabilidad Financiera', col:2, req:['CCE-0802']},
+  {id:'CCE-2402', nombre:'Contabilidad Gerencial', col:2, req:['CFE-1402']},
+  {id:'CCE-0804', nombre:'Contabilidad de Costos I', col:2, req:['CCE-0802']},
+  {id:'CCE-2404', nombre:'Contabilidad de Costos II', col:2, req:['CCE-0804']},
+  {id:'CCE-2406', nombre:'Contabilidad de Costos III', col:2, req:['CCE-2404']},
+  {id:'AFE-1410', nombre:'Auditoría Financiera', col:2},
+  {id:'FIE-1409', nombre:'Finanzas Internacionales', col:2},
+
+  {id:'MAE-0501', nombre:'Matemática I', col:3},
+  {id:'MAE-0502', nombre:'Matemática II', col:3, req:['MAE-0501']},
+  {id:'ETE-0507', nombre:'Estadística I', col:3},
+  {id:'ETE-0508', nombre:'Estadística II', col:3, req:['ETE-0507']},
+  {id:'MFE-0806', nombre:'Matemática Financiera', col:3, req:['MAE-0502']},
+  {id:'AFE-1404', nombre:'Análisis de Estados Financieros', col:3, req:['MFE-0806']},
+  {id:'AFE-0808', nombre:'Administración Financiera I', col:3},
+  {id:'AFE-1608', nombre:'Administración Financiera II', col:3, req:['AFE-0808']},
+  {id:'FCE-1411', nombre:'Finanzas Corporativas', col:3},
+  {id:'PFE-2408', nombre:'Planeación Fiscal', col:3},
+
+  {id:'IDE-1001', nombre:'Introducción al Derecho', col:4},
+  {id:'DEL-1009', nombre:'Derecho Laboral I', col:4, req:['IDE-1001']},
+  {id:'DME-1013', nombre:'Derecho Mercantil', col:4, req:['IDE-1001']},
+  {id:'DFE-2401', nombre:'Derecho Fiscal', col:4},
+  {id:'DTE-2403', nombre:'Derecho del Trabajo', col:4, req:['DEL-1009']},
+  {id:'CSE-2405', nombre:'Contabilidad de Sociedades', col:4},
+  {id:'DEE-2411', nombre:'Derecho Aduanero', col:4},
+  {id:'DEE-2413', nombre:'Derecho del Comercio Exterior', col:4, req:['DEE-2411']},
+  {id:'ALE-2407', nombre:'Auditoría Laboral', col:4},
+  {id:'AFE-2409', nombre:'Auditoría Fiscal', col:4}
+];
+
+const progreso = JSON.parse(localStorage.getItem('progresoCF')||'{}');
+const grid = document.getElementById('grid');
+const cols = Array.from({length:5},(_,i)=>{const c=document.createElement('div');c.className='col';c.innerHTML=`<h2>Ciclo ${i+1}</h2>`;grid.appendChild(c);return c});
+
+function puede(id){
+  const m = materias.find(x=>x.id===id);
+  return !m.req || m.req.every(r=>progreso[r]);
+}
+
+function render(){
+  cols.forEach(c=>c.querySelectorAll('.materia').forEach(m=>m.remove()));
+  materias.forEach(m=>{
+    const d=document.createElement('div');
+    d.className='materia';
+    d.textContent=m.nombre;
+    if(progreso[m.id]) d.classList.add('aprobada');
+    if(!puede(m.id) && !progreso[m.id]){
+      d.classList.add('bloqueada');
+      d.dataset.tooltip='Falta aprobar: '+m.req.join(', ');
+    }
+    d.onclick=()=>{
+      if(d.classList.contains('bloqueada')) return;
+      progreso[m.id]=!progreso[m.id];
+      localStorage.setItem('progresoCF',JSON.stringify(progreso));
+      render();
+    };
+    cols[m.col].appendChild(d);
+  });
+}
+render();
+</script>
+</body>
+</html>
